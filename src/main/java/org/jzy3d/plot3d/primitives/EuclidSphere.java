@@ -16,6 +16,7 @@ public class EuclidSphere extends Composite implements Pickable, PickableObjects
     
     private PickableSphere sphere;
     private DrawableText label;
+    private Coord3d labelOffset;
     private int pickingId; 
 
     /**
@@ -25,16 +26,16 @@ public class EuclidSphere extends Composite implements Pickable, PickableObjects
      * @param slicing the slicing
      * @param color the color of the sphere
      * @param label the text of the label of the sphere
-     * @param labelLocation the location of the sphere
+     * @param labelLocation initial label position in world coordinates
      */
     public void setData(Point3d position, float radius, int slicing, Color color, String label, Point3d labelLocation){
         sphere = new PickableSphere(new Coord3d(position.x,position.y,position.z),radius,slicing,color);
         this.add(sphere);
         if (label != null){
             this.label = LabelFactory.getInstance().addLabel(labelLocation, label, Color.BLACK);
+            this.labelOffset = this.label.getPosition().sub(sphere.getPosition());
             this.add(this.label);
         }
-        setNewPosition(new Coord3d(position.x,position.y,position.z));
     }
     
     @Override
@@ -45,7 +46,9 @@ public class EuclidSphere extends Composite implements Pickable, PickableObjects
     @Override
     public void setNewPosition(Coord3d position){
         sphere.setPosition(position);
-        label.setPosition(new Coord3d(position.x,position.y,position.z-LabelFactory.getInstance().getOffset()));
+        if (label != null){
+            label.setPosition(position.add(labelOffset));
+        }
     }
 
     @Override
